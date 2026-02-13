@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Die 3 Magischen Türen</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes doorZoom {
+            from { transform: scale(1); opacity: 1; }
+            to { transform: scale(20); opacity: 0; }
+        }
+        .zoom-active { animation: doorZoom 1s forwards ease-in-out; }
+        .door { transition: all 0.3s ease; }
+        .door:hover { transform: translateY(-10px); box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
+    </style>
+</head>
+<body class="bg-slate-950 text-white min-h-screen flex items-center justify-center overflow-hidden font-sans">
+
+    <div id="selection-screen" class="text-center">
+        <h1 class="text-3xl font-light tracking-[0.2em] mb-12 uppercase opacity-80">Wähle dein Schicksal</h1>
+        <div class="flex gap-8">
+            <div onclick="openDoor(1, 'bg-emerald-800')" class="door w-40 h-64 bg-emerald-800 rounded-t-full border-4 border-emerald-600/30 cursor-pointer flex items-end justify-center pb-8">
+                <span class="text-xs tracking-widest uppercase font-bold">Tür 1</span>
+            </div>
+            <div onclick="openDoor(2, 'bg-amber-800')" class="door w-40 h-64 bg-amber-800 rounded-t-full border-4 border-amber-600/30 cursor-pointer flex items-end justify-center pb-8">
+                <span class="text-xs tracking-widest uppercase font-bold">Tür 2</span>
+            </div>
+            <div onclick="openDoor(3, 'bg-rose-800')" class="door w-40 h-64 bg-rose-800 rounded-t-full border-4 border-rose-600/30 cursor-pointer flex items-end justify-center pb-8">
+                <span class="text-xs tracking-widest uppercase font-bold">Tür 3</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="zoom-overlay" class="fixed inset-0 pointer-events-none z-50 flex items-center justify-center hidden">
+        <div id="zoom-box" class="w-40 h-64 rounded-t-full"></div>
+    </div>
+
+    <div id="content-screen" class="hidden text-center max-w-lg p-10 bg-white/5 backdrop-blur-xl rounded-3xl border border-white/10 shadow-2xl">
+        <h2 id="result-type" class="text-amber-500 text-sm uppercase tracking-widest mb-4">Witz des Tages</h2>
+        <p id="result-text" class="text-2xl font-light italic text-gray-200">Lade...</p>
+        <button onclick="location.reload()" class="mt-12 text-[10px] uppercase tracking-[0.3em] border-b border-white/20 pb-1 hover:text-amber-500 transition-all">Nochmal versuchen</button>
+    </div>
+
+    <script>
+        const jokes = [
+            "Was ist grün und klopft an die Tür? Ein Klopfsalat!",
+            "Warum können Geister so schlecht lügen? Weil sie so leicht zu durchschauen sind.",
+            "Was ist gelb und kann nicht schwimmen? Ein Bagger. Und warum? Weil er nur einen Arm hat!"
+        ];
+        const tasks = [
+            "Mache 10 Kniebeugen, um weiterzukommen!",
+            "Finde einen blauen Gegenstand in deinem Zimmer.",
+            "Erzähle jemandem einen netten Satz."
+        ];
+
+        function openDoor(id, color) {
+            const overlay = document.getElementById('zoom-overlay');
+            const zoomBox = document.getElementById('zoom-box');
+            const selection = document.getElementById('selection-screen');
+            const content = document.getElementById('content-screen');
+
+            // Set color and show zoom
+            zoomBox.className = `w-40 h-64 rounded-t-full ${color}`;
+            overlay.classList.remove('hidden');
+            zoomBox.classList.add('zoom-active');
+
+            // Hide selection
+            selection.style.opacity = '0';
+            selection.style.transition = 'opacity 0.5s';
+
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+                selection.classList.add('hidden');
+                content.classList.remove('hidden');
+                
+                // Randomize between Joke and Task
+                const isJoke = Math.random() > 0.5;
+                document.getElementById('result-type').innerText = isJoke ? "Witz des Tages" : "Deine Mission";
+                document.getElementById('result-text').innerText = isJoke ? jokes[id-1] : tasks[id-1];
+            }, 800);
+        }
+    </script>
+</body>
+</html>
